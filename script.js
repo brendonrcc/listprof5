@@ -1605,8 +1605,8 @@
         if (persist) { try { localStorage.setItem(SITE_THEME_KEY, selected); } catch (error) {} }
         sendHeight(true);
       };
-      let savedSiteTheme = "light";
-      try { savedSiteTheme = localStorage.getItem(SITE_THEME_KEY) || "light"; } catch (error) {}
+      let savedSiteTheme = "dark";
+      try { savedSiteTheme = localStorage.getItem(SITE_THEME_KEY) || "dark"; } catch (error) {}
       applySiteTheme(savedSiteTheme, false);
       themeToggle.addEventListener("click", () => applySiteTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
       const siteFontSelect = document.getElementById("siteFont");
@@ -1663,7 +1663,7 @@
          Ou abra a página com ?simular=2027-01-01 no fim do endereço.
          Volte para null antes de publicar.
          ===================================================================== */
-      const NEW_YEAR_TEST_DATE = "null";
+      const NEW_YEAR_TEST_DATE = "2027-01-01T00:00:00";
 
       const newYearNow = () => {
         let simulated = NEW_YEAR_TEST_DATE;
