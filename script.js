@@ -1,4 +1,4 @@
-    (() => {
+     (() => {
       "use strict";
 
       const authorizedCommunityParent = {
@@ -1605,9 +1605,9 @@
         if (persist) { try { localStorage.setItem(SITE_THEME_KEY, selected); } catch (error) {} }
         sendHeight(true);
       };
-      let savedSiteTheme = "dark";
-      try { savedSiteTheme = localStorage.getItem(SITE_THEME_KEY) || "dark"; } catch (error) {}
-      applySiteTheme(savedSiteTheme, false);
+      applySiteTheme("dark", false);
+      
+      
       themeToggle.addEventListener("click", () => applySiteTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
       const siteFontSelect = document.getElementById("siteFont");
       const SITE_FONTS = ["Poppins", "Space Grotesk", "Montserrat"];
@@ -1686,25 +1686,21 @@
       const fireworkColors = ["227,196,126", "214,150,226", "255,250,240", "176,96,190"];
 
       const sizeSky = () => {
-        const controls = directoryPage.querySelector(".directory-controls");
-        const pageTop = directoryPage.getBoundingClientRect().top;
-        const bottom = controls ? controls.getBoundingClientRect().bottom - pageTop : 420;
-        const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-        fireworks.width = directoryPage.clientWidth;
-        fireworks.height = Math.max(220, Math.round(bottom));
-        newYearSky.width = Math.round(fireworks.width * ratio);
-        newYearSky.height = Math.round(fireworks.height * ratio);
-        newYearSky.style.height = fireworks.height + "px";
-        skyContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+        const shell = newYearSky.parentElement;
+        fireworks.width = shell.clientWidth;
+        fireworks.height = shell.clientHeight;
+        newYearSky.width = fireworks.width;
+        newYearSky.height = fireworks.height;
       };
 
       const launchRocket = () => {
         const { width, height } = fireworks;
+        const targetY = 60 + Math.random() * Math.max(0, height - 200);
         fireworks.rockets.push({
-          x: width * (.12 + Math.random() * .76),
-          y: height,
+          x: width * (.08 + Math.random() * .84),
+          y: Math.min(height, targetY + 220 + Math.random() * 120),
           speed: 4.2 + Math.random() * 2.2,
-          targetY: height * (.08 + Math.random() * .34),
+          targetY,
           color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)]
         });
       };
@@ -1735,9 +1731,10 @@
         skyContext.globalCompositeOperation = "lighter";
         skyContext.lineCap = "round";
 
-        if (time > fireworks.nextLaunch && fireworks.rockets.length + Math.ceil(fireworks.sparks.length / 40) < 3) {
+        const faixas = Math.min(12, Math.max(1, Math.ceil(fireworks.height / 600)));
+        if (time > fireworks.nextLaunch && fireworks.rockets.length + Math.ceil(fireworks.sparks.length / 40) < 3 * faixas) {
           launchRocket();
-          fireworks.nextLaunch = time + 1100 + Math.random() * 1600;
+          fireworks.nextLaunch = time + (1100 + Math.random() * 1600) / faixas;
         }
 
         fireworks.rockets = fireworks.rockets.filter(rocket => {
@@ -1794,10 +1791,10 @@
           newYearGreeting.hidden = !showGreeting;
           sendHeight(true);
         }
-        if (isFireworksDay(now)) startFireworks(); else stopFireworks();
+        startFireworks();
       };
 
-      window.addEventListener("resize", () => { if (fireworks.running) sizeSky(); });
+      new ResizeObserver(() => { if (fireworks.running) sizeSky(); }).observe(newYearSky.parentElement);
       motionPreference.addEventListener?.("change", () => { if (motionPreference.matches) stopFireworks(); else applyNewYearSeason(); });
       applyNewYearSeason();
       // Confere a cada 30 s para virar sozinho à meia-noite.
