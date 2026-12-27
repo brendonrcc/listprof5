@@ -1663,7 +1663,7 @@
          Ou abra a página com ?simular=2027-01-01 no fim do endereço.
          Volte para null antes de publicar.
          ===================================================================== */
-      const NEW_YEAR_TEST_DATE = "2027-01-01T00:00:00";
+      const NEW_YEAR_TEST_DATE = "null";
 
       const newYearNow = () => {
         let simulated = NEW_YEAR_TEST_DATE;
